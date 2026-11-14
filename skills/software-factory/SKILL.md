@@ -11,7 +11,7 @@ The main agent owns the feature from spec to working software. Use the session's
 
 Always work on a feature branch in the target application repository. Before editing project files, create or select a branch for the task. Use `feature/<short-description>` for new branches.
 
-Ask the user for explicit approval before every commit, every push, and every PR creation. This includes pushes that update an existing PR. Present the changes, validation results, and intended action before asking. Approval of the design or implementation plan authorizes implementation work. Git and PR approvals must explicitly cover each stated action. When requesting several actions together, obtain approval for each.
+Ask the user for explicit approval before every commit and every push, including pushes that update an existing PR. Present the changes, validation results, and intended action before asking. Approval of the design or implementation plan authorizes implementation work. Commit and push approvals must explicitly cover each stated action. When requesting both actions together, obtain approval for each. Once the approved changes have been pushed, create the feature PR directly without requesting a separate PR-creation approval, unless the user or applicable higher-priority instructions require one.
 
 Include these rules in every worker assignment. The coordinator owns commits, pushes, and PR creation. Workers return their changes and evidence to the coordinator.
 
@@ -49,4 +49,4 @@ Deliver the implemented behavior, how to run or try it, and the evidence for eac
 
 ## Review before publishing
 
-When the task is ready for the user to review before a push or PR, present a concise summary of the key changes and their user-visible effect. Include the files or components changed, validation results, and any unresolved issues. Show the proposed commit message and PR title when relevant, and give the user a way to inspect the diff. Ask for explicit approval for each proposed commit, push, or PR creation. If the user requests changes, make them and refresh the summary and evidence before asking again. After an approved push, ask separately before creating the PR unless the user already approved that specific PR creation. Require fresh push approval for later updates to an existing PR.
+When the task is ready for publication, present a concise summary of the key changes and their user-visible effect. Include the files or components changed, validation results, and any unresolved issues. Show the proposed commit message and PR title, and give the user a way to inspect the diff. Ask for explicit approval for each proposed commit and push. If the user requests changes, make them and refresh the summary and evidence before asking again. After an approved push, create the feature PR directly unless the user or applicable higher-priority instructions require separate approval. Require fresh push approval for later updates to an existing PR.

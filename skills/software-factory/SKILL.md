@@ -11,7 +11,7 @@ The main agent owns the feature from spec to working software. Use the session's
 
 Always work on a feature branch in the target application repository. Before editing project files, create or select a branch for the task. Use `feature/<short-description>` for new branches.
 
-Ask the user for explicit approval before every commit and every push, including pushes that update an existing PR. Present the changes, validation results, and intended action before asking. Approval of the design or implementation plan authorizes implementation work. Commit and push approvals must explicitly cover each stated action. When requesting both actions together, obtain approval for each. Once the approved changes have been pushed, create the feature PR directly without requesting a separate PR-creation approval, unless the user or applicable higher-priority instructions require one.
+Once implementation and verification are complete, commit the reviewed changes, push the feature branch, and create or update the feature PR without asking for additional confirmation, unless the user or applicable higher-priority instructions require it. Respect any explicit limits on publication.
 
 Include these rules in every worker assignment. The coordinator owns commits, pushes, and PR creation. Workers return their changes and evidence to the coordinator.
 
@@ -49,4 +49,4 @@ Deliver the implemented behavior, how to run or try it, and the evidence for eac
 
 ## Review before publishing
 
-When the task is ready for publication, present a concise summary of the key changes and their user-visible effect. Include the files or components changed, validation results, and any unresolved issues. Show the proposed commit message and PR title, and give the user a way to inspect the diff. Ask for explicit approval for each proposed commit and push. If the user requests changes, make them and refresh the summary and evidence before asking again. After an approved push, create the feature PR directly unless the user or applicable higher-priority instructions require separate approval. Require fresh push approval for later updates to an existing PR.
+Before publication, review the diff and validation results, and resolve outstanding issues where possible. Commit and push the reviewed changes and create or update the feature PR without an additional confirmation unless the user or applicable higher-priority instructions require it. Report the changes, validation results, unresolved issues, and PR link to the user.

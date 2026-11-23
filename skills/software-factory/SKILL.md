@@ -50,3 +50,7 @@ Deliver the implemented behavior, how to run or try it, and the evidence for eac
 ## Review before publishing
 
 Before publication, review the diff and validation results, and resolve outstanding issues where possible. Commit and push the reviewed changes and create or update the feature PR without an additional confirmation unless the user or applicable higher-priority instructions require it. Report the changes, validation results, unresolved issues, and PR link to the user.
+
+## Monitor pull request checks
+
+After creating or updating a PR, immediately report its URL and current check status before waiting for checks. Keep the URL visible in progress updates while monitoring the current head commit until its checks finish. Inspect failures and fix those within the authorized scope, run relevant local checks, push the corrections, and monitor the checks on the new head. Continue while there is a concrete path to resolution; if a failure requires credentials, external changes, or a product decision, report the blocker and affected checks. Report the final check status and PR URL. Never merge unless explicitly requested.

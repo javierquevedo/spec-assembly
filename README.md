@@ -10,6 +10,14 @@ Clone this repository, then open a Codex chat in your application directory. Rep
 
 > Use the software-factory skill at <absolute-path-to-spec-assembly>/skills/software-factory/SKILL.md. Build a CLI in this project that counts nonblank lines from stdin. Show me the design and implementation plan for approval.
 
-The coordinator pauses for explicit approval of both the design and the implementation plan before dispatching builders. You can approve one part and request revisions to the other.
+## Adaptive delivery
+
+The [skill](skills/software-factory/SKILL.md) selects the highest applicable mode and revisits it as scope changes. Fast handles mechanical edits alone. Standard adds targeted regression checks. Full covers new features and broad changes with independent review. Critical adds boundary and recovery checks for sensitive work. Project requirements apply in all four modes.
+
+For new features and material redesigns the coordinator pauses for explicit approval of both the design and the implementation plan before dispatching builders. You can approve one part and request revisions to the other.
+
+A typo can use a short chat record. A new game keeps a feature brief with approved revisions, decisions and evidence. See [example records](skills/software-factory/references/records.md). Missing telemetry stays unavailable. The workflow does not install a collector.
+
+Application publication follows the target project's rules. When editing Spec Assembly itself, follow [its approval policy](AGENTS.md) for each Git action.
 
 To share the workflow, push this repository to your own Git remote. Other users can clone it alongside their application repositories and reference their local copy of the skill.

@@ -7,3 +7,11 @@ Before publication, review the diff and validation results, and resolve outstand
 ## Monitor pull request checks
 
 After creating or updating a PR, immediately report its URL and current check status before waiting for checks. Keep the URL visible in progress updates while monitoring the current head commit until its checks finish. Inspect failures and fix those within the authorized scope, run relevant local checks, push the corrections, and monitor the checks on the new head. Continue while there is a concrete path to resolution; if a failure requires credentials, external changes, or a product decision, report the blocker and affected checks. Verify the latest remote head before reporting results. Report skipped checks and absent CI separately from passing checks. Report the final check status and PR URL. Never merge unless explicitly requested.
+
+## Close the local run
+
+When [metrics](metrics.md) are enabled, import the relevant GitHub Actions PR
+workflow with `metrics ci --pr <number> --workflow <filename> --link` on
+the checked-out head and refresh it after corrections. If there is no
+workflow, report that gap. Use `metrics finish` with the available measured
+totals after monitoring. Do not rerun checks or commit just to collect metrics.

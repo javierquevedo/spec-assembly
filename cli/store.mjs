@@ -61,7 +61,7 @@ function replaceState(statePath, state) {
   }
 }
 
-export async function update(gitDir, id, validate, fn) {
+export async function update(gitDir, id, validate, fn, { reset = false } = {}) {
   const { directory, statePath, lockPath } = runPaths(gitDir, id);
   try {
     mkdirSync(directory, { mode: 0o700 });
@@ -83,7 +83,7 @@ export async function update(gitDir, id, validate, fn) {
     } finally {
       closeSync(descriptor);
     }
-    const next = await fn(load(gitDir, id, validate));
+    const next = await fn(reset ? null : load(gitDir, id, validate));
     validate(next);
     replaceState(statePath, next);
     return next;

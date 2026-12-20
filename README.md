@@ -111,8 +111,10 @@ With a clean checkout on the default branch, run `git -C "$SPEC_ASSEMBLY" pull -
 Both clients use the updated files through their links. Restart the session
 if needed. To run the isolated tests, use `node --test "$SPEC_ASSEMBLY"/cli/*.test.mjs`.
 
-Application publication follows the target project's rules. When changing
-Spec Assembly itself, follow [its approval policy](AGENTS.md) for each Git action.
+Application publication follows the target project's rules. For Spec Assembly
+itself, the [coordinator](AGENTS.md) automatically commits reviewed work,
+pushes the branch, opens or updates the PR and follows checks through repairs.
+The user decides when to merge.
 
 ## Plan checks from a diff
 

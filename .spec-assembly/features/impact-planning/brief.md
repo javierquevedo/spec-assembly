@@ -33,7 +33,7 @@ contract is agreed. No runtime dependency on a second checkout in hosted CI.
 - AC3 • Run existing Node tests, exercise the pilot in a disposable repository,
   review the diff and verify docs. Keep existing preflight and approvals intact.
 
-No open product questions. Publication requires explicit permission per action.
+No open product questions. User update: publish and monitor automatically, including corrective pushes. Merge remains manual.
 
 ## Verification
 

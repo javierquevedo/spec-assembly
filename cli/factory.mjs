@@ -19,10 +19,18 @@ function print(result) {
 
 async function main() {
   const options = {json:{type:'boolean'}, id:{type:'string'}}
+  if (argv.find(x => x !== '--json') === 'impact') options.base = {type:'string'}
   if (argv.find(x => x !== '--json') === 'init') {
     for (const key of ['mode','owner','design','plan','require']) options[key] = {type:'string'}
   }
   const {values, positionals:[cmd,...args]} = parseArgs({args:argv, options, allowPositionals:true})
+  if (cmd === 'impact') {
+    requireInput(!args.length && !values.id, 'Use impact --base <ref>')
+    const { impact } = await import('./impact.mjs')
+    const result = impact(values.base)
+    console.log(json ? JSON.stringify(result) : [result.scope, result.reason, result.checks.join(', ')].join(' | '))
+    return
+  }
   const repo = inspect()
   process.chdir(repo.root)
   const id = cmd === 'init' ? args[0] : values.id ?? repo.branch.match(/^feature\/(.+)$/)?.[1]

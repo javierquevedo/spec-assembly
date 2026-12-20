@@ -111,5 +111,39 @@ With a clean checkout on the default branch, run `git -C "$SPEC_ASSEMBLY" pull -
 Both clients use the updated files through their links. Restart the session
 if needed. To run the isolated tests, use `node --test "$SPEC_ASSEMBLY"/cli/*.test.mjs`.
 
-Application publication follows the target project's rules. When changing
-Spec Assembly itself, follow [its approval policy](AGENTS.md) for each Git action.
+Application publication follows the target project's rules. For Spec Assembly
+itself, the [coordinator](AGENTS.md) automatically commits reviewed work,
+pushes the branch, opens or updates the PR and follows checks through repairs.
+The user decides when to merge.
+
+## Plan checks from a diff
+
+From the target repository, use the local checkout to ask for a recommendation.
+
+```sh
+node "$SPEC_ASSEMBLY/cli/factory.mjs" impact --base origin/main --json
+```
+
+The command reads tracked `.spec-assembly/impact.json` in the application.
+For example, a project can route its calendar code to a browser journey.
+
+```json
+{
+  "version": 1,
+  "mandatory": ["unit", "lint", "build"],
+  "rules": [
+    { "paths": ["src/calendar/", "tests/calendar.spec.ts"], "checks": ["calendar"] }
+  ]
+}
+```
+
+A trailing slash matches a directory. Other paths match exactly. Check IDs
+are labels, never shell commands. For a focused recommendation, combine all
+matching rules with mandatory checks. Leave shared files unmatched to require
+full verification. The planner uses committed changes since the unique merge
+base plus local changes and nonignored untracked files. Both rename endpoints
+count. Missing base or policy, policy edits, unknown paths and ambiguous or empty
+changes return the full recommendation. Refresh the base before planning.
+
+The result is advisory. Run all required project checks and account for indirect
+dependencies. A focused result does not authorize publication or skipping CI.

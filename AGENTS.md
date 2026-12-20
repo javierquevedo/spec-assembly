@@ -1,5 +1,7 @@
 # Working rules
 
-- Always work on a feature branch. Before editing files, create or select a branch for the task. Use `feature/<short-description>` for new branches.
-- Ask the user for explicit approval before every commit, every push, and every PR creation. This includes pushes that update an existing PR. Show the proposed changes and intended action before asking. Approval applies only to the stated action. Obtain approval for each action when requesting several together.
-- Include these rules in every subagent assignment. The coordinator owns commits, pushes, and PR creation and obtains the user's approval before performing them.
+- Work on an active feature branch. Create new branches as `feature/<short-description>`. Preserve unrelated edits.
+- The coordinator owns publication. Tell workers to stay on the assigned branch and leave Git publication to the coordinator.
+- After review and verification, stage only the intended changes, commit, push and open or update the PR automatically. Do not request separate confirmation for these actions or for corrective commits and pushes. Respect explicit limits from the user.
+- Report the PR URL and current status promptly. Monitor checks on the latest head until they finish. Diagnose failures, fix in-scope issues, run relevant checks and push corrections automatically. Restart monitoring for every new head. If blocked, report the exact missing prerequisite and affected checks. Distinguish no checks, skipped checks and successful checks.
+- Keep required design and plan approvals. Never merge unless explicitly requested.

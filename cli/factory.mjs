@@ -1,3 +1,4 @@
+import { observe } from './metrics.mjs'
 import { parseArgs } from 'node:util'
 import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
@@ -18,6 +19,10 @@ function print(result) {
 }
 
 async function main() {
+  if (['metrics','report','lessons'].includes(argv.find(arg => arg !== '--json'))) {
+    const { tracking } = await import('./tracking.mjs')
+    return tracking(argv)
+  }
   const options = {json:{type:'boolean'}, id:{type:'string'}}
   if (argv.find(x => x !== '--json') === 'impact') options.base = {type:'string'}
   if (argv.find(x => x !== '--json') === 'init') {
@@ -48,18 +53,20 @@ async function main() {
   }
   if (cmd === 'init') {
     requireInput(args.length === 1 && !values.id)
-    await write(old => {
+    const initial = await write(old => {
       gate(!old, 'Run already exists. Use resume')
       return init(snapshot(), id, values)
     })
+    await observe(repo, initial, {initialized:true})
   } else {
     requireInput(['status','resume','preflight','record','verify'].includes(cmd), 'Unknown command')
     gate(read(), 'No active run. Use init on a feature branch')
     if (cmd === 'record') {
-      await write(r => {
+      const recorded = await write(r => {
         change(r, snapshot(), args)
         return r
       })
+      if (['retry','repair'].includes(args[0])) await observe(repo, recorded)
     } else if (cmd === 'verify') {
       requireInput(args.length === 1)
       const [script] = args
@@ -67,13 +74,16 @@ async function main() {
       requireInput(Object.hasOwn(scripts,script) && typeof scripts[script] === 'string' &&
         scripts[script].trim(), 'Missing npm script')
       let attempt
-      await write(r => {
+      const started = await write(r => {
         attempt = change(r, snapshot(), ['start',script], true)
         return r
       })
+      await observe(repo, started, {attempt,status:'running'})
+      const begin = performance.now()
       // Keep stdout machine-readable in JSON mode. Never persist child output.
       const result = spawnSync('npm', ['run', script], {stdio:['ignore',json ? 2 : 1,2]})
-      await write(r => {
+      const durationMs = Math.round(performance.now() - begin)
+      const ended = await write(r => {
         const c = r.checks.find(c => c.id === script)
         gate(c?.attempt === attempt, 'Attempt changed')
         const same = c.key === fingerprint(r, snapshot())
@@ -83,6 +93,9 @@ async function main() {
         delete c.attempt
         return r
       })
+      const status = ended.checks.find(c => c.id === script).status
+      await observe(repo, ended, {attempt,durationMs,
+        status:status === 'pending' ? (result.signal ? 'interrupted' : 'stale') : status})
     } else requireInput(!args.length)
   }
   const result = report(read(), snapshot())

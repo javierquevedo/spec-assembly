@@ -147,3 +147,27 @@ changes return the full recommendation. Refresh the base before planning.
 
 The result is advisory. Run all required project checks and account for indirect
 dependencies. A focused result does not authorize publication or skipping CI.
+
+## Measure runs and reuse lessons
+
+Run these commands from the application repository. The `factory` shorthand
+points to `node "$SPEC_ASSEMBLY/cli/factory.mjs"` as in the
+[local CLI guide](skills/software-factory/references/runs.md).
+
+```sh
+factory report --last 20
+factory report --mode full --json
+```
+
+The report shows how often the first observed CI attempt passed, how long
+checks took, which runs needed repairs or human help, and how many samples
+support each median. Full and documentation-only CI are separate. Missing
+token counts stay unavailable. No collector runs in the background.
+
+The coordination skill records verification attempts locally and closes the
+run after monitoring the PR. A repeated issue can suggest a corrective action.
+Only reviewed lessons matching the requested scope are recalled.
+See [metrics, privacy and lesson commands](skills/software-factory/references/metrics.md)
+for examples, GitHub import and limitations. Use `factory metrics off` to
+stop collection in the repository or `factory metrics clear --confirm` to erase
+the local history and lessons. Neither changes GitHub or the application.

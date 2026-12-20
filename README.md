@@ -21,3 +21,9 @@ A typo can use a short chat record. A new game keeps a feature brief with approv
 Application publication follows the target project's rules. When editing Spec Assembly itself, follow [its approval policy](AGENTS.md) for each Git action.
 
 To share the workflow, push this repository to your own Git remote. Other users can clone it alongside their application repositories and reference their local copy of the skill.
+
+## Resume a run
+
+Use the [local CLI guide](skills/software-factory/references/runs.md) to track
+approvals and check results across chats in one worktree. Run
+`node --test cli/*.test.mjs` from this repository for isolated fixtures.

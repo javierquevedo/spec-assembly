@@ -18,6 +18,8 @@ Report mode and reason in one line. Choose the highest applicable mode across al
 | Standard | Bounded behavior change or focused bug fix | Compact plan, focused regression checks, delegate only for independent value |
 | Fast | Local mechanical edit with understood impact | Coordinator alone, direct check |
 
+When a tracked .spec-assembly/impact.json exists, use the local CLI impact --base with the verified target ref to suggest additional checks. Reassess indirect effects. A full result calls for the project’s complete validation. Never execute policy values as commands.
+
 ## Rules for every mode
 
 Use the [local CLI](references/runs.md) for Full and Critical when available, optionally for smaller work. Resolve cli/factory.mjs from the checkout root and run it in the target project. Resume existing runs before edits. Initialize new runs after required planning approval. Resolve preflight blockers before committing. Keep project checks and Git permissions separate.

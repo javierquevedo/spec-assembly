@@ -7,25 +7,7 @@ redesigns. The local CLI keeps track of checks when you switch chats.
 
 ## How a spec becomes a pull request
 
-```mermaid
-flowchart TD
-    A["Describe the outcome in the application repo"] --> B["Read project rules and assess impact"]
-    B --> C{"Does the change require design and plan approval?"}
-    C -->|Yes| D["Draft the brief, acceptance criteria and examples"]
-    D --> E{"Both current revisions approved?"}
-    E -->|Request changes| D
-    E -->|Yes| F["Implement on a feature branch"]
-    C -->|No| F
-    F --> G["Run project checks and verify each criterion"]
-    G --> H{"Evidence current and complete?"}
-    H -->|No| I{"Can the team fix it within scope and budget?"}
-    I -->|Yes| F
-    I -->|No| J["Report the blocker and wait for a decision"]
-    H -->|Yes| K["Review staged changes and check publication permissions"]
-    K --> L["If authorized, open or update the PR and monitor CI"]
-    L -->|Failure| I
-    L -->|Checks complete| M["Report results and leave the merge to the user"]
-```
+[![Spec Assembly workflow. Scope the request, obtain required approvals, implement, verify and publish if authorized. Retry failed checks within budget or pause for review.](docs/workflow.png)](docs/workflow.png)
 
 The coordinator selects the highest applicable mode and reassesses it when
 the scope changes. Project rules apply in every mode.

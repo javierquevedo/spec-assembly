@@ -125,6 +125,29 @@ test('compares adjacent history windows only with enough matching complete sampl
   assert.equal(missing.ci.full.durationComparison.status, 'insufficient comparable data')
 })
 
+test('same-mode token medians exclude partial and absent usage in a sparse history', () => {
+  const completed = Array.from({length:5}, (_, i) => run(String(i), {created:i,
+    tokens:{input:i*100, cached:i*20, output:i*10, source:'codex', partial:false}}))
+  const others = [
+    run('mixed', {mode:'fast', created:1000, tokens:{input:100_000, output:20_000, source:'codex', partial:false}}),
+    run('claude', {created:1000, tokens:{input:3000, output:1000, source:'claude', partial:false}}),
+    run('partial', {created:1001, tokens:{input:9000, output:2000, source:'codex', partial:true}}),
+    run('missing', {created:1002}),
+    run('open', {created:1003, finished:undefined})
+  ]
+  const history = {runs:[...completed,...others], ci:[]}
+  const tokens = summarize(history,{mode:'full'}).local.tokens
+  assert.equal(tokens.median,275)
+  assert.deepEqual(tokens.bySource.codex,{median:220,samples:5,partial:1,unavailable:0})
+  assert.deepEqual(tokens.bySource.claude,{median:4000,samples:1,partial:0,unavailable:0})
+  assert.deepEqual(tokens.bySource.other,{median:null,samples:0,partial:0,unavailable:0})
+  assert.equal(tokens.samples,6)
+  assert.equal(tokens.partial,1)
+  assert.equal(tokens.unavailable,1)
+  assert.equal(summarize(history).local.tokens.bySource.codex.median,275)
+  assert.equal(summarize(history,{mode:'full',last:7}).local.tokens.bySource.codex.samples,3)
+})
+
 test('report is deterministic, aggregate, JSON-compatible and read-only', () => {
   const runs = [run('private-id-2', {repairs:1}), run('private-id-1', {repairs:0})]
   const ci = [ciRow({pr:2, run:2}), ciRow({pr:1, run:1})]

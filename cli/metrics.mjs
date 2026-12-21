@@ -111,6 +111,32 @@ export function integer(value, min = 0) {
   return n
 }
 
+function agentUsage(value, tokens) {
+  let rows
+  try { rows = JSON.parse(value) } catch { throw new Error('Invalid per-agent usage JSON') }
+  requireInput(Array.isArray(rows) && rows.length > 0, 'Expected nonempty per-agent usage array')
+  const keys = new Set()
+  const totals = {input:0, cached:0, output:0}
+  for (const row of rows) {
+    requireInput(row && Object.keys(row).length === 5 &&
+      typeof row.agent === 'string' && /^(coordinator|worker-[1-9]\d{0,14})$/.test(row.agent) &&
+      typeof row.model === 'string' && /^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(row.model),
+      'Invalid anonymous agent or model')
+    const key = `${row.agent}:${row.model}`
+    requireInput(!keys.has(key), 'Duplicate agent and model')
+    keys.add(key)
+    for (const field of Object.keys(totals)) {
+      requireInput(Number.isSafeInteger(row[field]) && row[field] >= 0, 'Invalid per-agent counter')
+      totals[field] += row[field]
+      requireInput(Number.isSafeInteger(totals[field]), 'Per-agent total too large')
+    }
+    requireInput(row.cached <= row.input, 'Cached input must be included in input')
+  }
+  requireInput(Object.keys(totals).every(field => totals[field] === tokens[field]),
+    'Per-agent usage must match aggregate counters')
+  return rows
+}
+
 export function finish(row, values) {
   for (const key of ['agents','interventions','active-ms','approval-ms']) {
     const value = values[key]
@@ -118,7 +144,7 @@ export function finish(row, values) {
     const field = key.replace('-ms','Ms')
     row[field] = key === 'approval-ms' && value === 'skipped' ? value : integer(value, key === 'agents' ? 1 : 0)
   }
-  if (['input','cached','output','source','partial'].some(k => values[k] !== undefined)) {
+  if (['input','cached','output','source','partial','by-agent'].some(k => values[k] !== undefined)) {
     const tokens = {source:values.source, partial:values.partial ?? false}
     requireInput(['codex','claude','other'].includes(tokens.source), 'Specify token source: codex, claude or other')
     for (const key of ['input','cached','output']) {
@@ -128,7 +154,14 @@ export function finish(row, values) {
     requireInput(tokens.partial || (tokens.input !== undefined && tokens.output !== undefined), 'Mark incomplete usage --partial')
     requireInput(tokens.cached === undefined || tokens.cached <= tokens.input, 'Cached input must be included in input')
     requireInput(Number.isSafeInteger((tokens.input ?? 0) + (tokens.output ?? 0)), 'Token total too large')
+    if (values['by-agent'] !== undefined) tokens.byAgent = agentUsage(values['by-agent'], tokens)
     row.tokens = tokens
+  }
+  if (row.tokens?.byAgent) {
+    const agents = new Set(row.tokens.byAgent.map(item => item.agent))
+    requireInput(row.tokens.partial || agents.has('coordinator'), 'Complete usage must include coordinator')
+    requireInput(row.agents === undefined || (row.tokens.partial ? agents.size <= row.agents : agents.size === row.agents),
+      'Per-agent usage must match agent count')
   }
   for (const a of row.attempts) if (a.status === 'running') a.status = 'interrupted'
   row.finished ??= Date.now()

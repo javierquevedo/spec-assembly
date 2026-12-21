@@ -27,6 +27,10 @@ factory metrics finish --agents 3 --interventions 0 --active-ms 95000 --approval
 factory metrics finish --source codex --input 12000 --cached 7000 --output 1500
 ```
 
+Optionally append `--by-agent` with a JSON array to a finish command with all three token counters. For the 12000 input example above a single row would be
+`'[{"agent":"coordinator","model":"example","input":12000,"cached":7000,"output":1500}]'`.
+Use one row per agent and model. Label workers worker-1, worker-2 and so on within each run. Include only public model labels. Never supply thread IDs, names or prompts. Row sums must match the measured totals. Missing workers require partial coverage. Inspect `local.tokens.byAgent` in the local JSON report. Older runs have no breakdown. Use `report --mode <mode> --json` and `local.tokens.bySource.codex` for Codex medians. Verify scope separately and skip credit comparisons when model or rate data is missing. Compare complete runs of the same mode, source and similar scope, and disclose insufficient samples before drawing conclusions.
+
 - Include the coordinator once in the agent count. Interventions are unplanned
   human interventions, excluding planned approvals and the merge. An explicit
   zero counts toward autonomous completion. Omit unknown values.

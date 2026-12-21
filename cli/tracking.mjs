@@ -9,7 +9,7 @@ import { fetchCI, mergeCI } from './ci.mjs'
 const options = {
   report: ['last','mode'],
   start: ['id','mode'],
-  finish: ['id','agents','interventions','active-ms','approval-ms','input','cached','output','source','partial'],
+  finish: ['id','agents','interventions','active-ms','approval-ms','input','cached','output','source','partial','by-agent'],
   ci: ['pr','workflow','link'],
   failure: ['id','scope','category'],
   approve: ['scope','category','action'],

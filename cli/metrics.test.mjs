@@ -24,7 +24,8 @@ function fixture(t) {
   const history = join(root,'.git/spec-assembly/factory-runs/history.json')
   const data = () => JSON.parse(readFileSync(history))
   function call(command, expected=0, env={}) {
-    const result = spawnSync(process.execPath,[cli,...command.split(' '),'--json'],{
+    const args = Array.isArray(command) ? command : command.split(' ')
+    const result = spawnSync(process.execPath,[cli,...args,'--json'],{
       cwd:root,encoding:'utf8',env:{...process.env,SPEC_ASSEMBLY_METRICS:'on',...env},
     })
     assert.equal(result.status,expected,command+' '+result.stdout+result.stderr)
@@ -64,6 +65,65 @@ test('complete and partial usage, deterministic reads, no private text, opt out 
   assert.deepEqual(data(),{version:1,runs:[],ci:[],lessons:[],disabled:true})
   call('metrics on')
   assert.equal(data().disabled,false)
+})
+
+test('anonymous agent and model rows reconcile usage without interfering with old runs or opt-out',t=>{
+  const {call,data}=fixture(t)
+  const rows = [
+    {agent:'coordinator',model:'gpt-5.3-codex',input:100,cached:80,output:15},
+    {agent:'coordinator',model:'gpt-5.4',input:50,cached:40,output:5},
+    {agent:'worker-1',model:'gpt-5.3-codex',input:20,cached:10,output:10}
+  ]
+  const args = ['metrics','finish','--agents','2','--source','codex','--input','170','--cached','130','--output','30']
+  const record = (value, status=0, extra=[], env={}) => call([...args,...extra,'--by-agent',value],status,env)
+  call('metrics start --mode standard')
+  const before = data()
+  const invalidRows = [
+    [], null, {}, [null],
+    [{...rows[0],agent:'person@example.org'},...rows.slice(1)],
+    [{...rows[0],agent:'worker-0'},...rows.slice(1)],
+    [{...rows[0],model:'https://private/token'},...rows.slice(1)],
+    [{...rows[0],model:'private name'},...rows.slice(1)],
+    [{...rows[0],prompt:'private'},...rows.slice(1)],
+    [{...rows[0],input:'100'},...rows.slice(1)],
+    [{...rows[0],input:100.1},...rows.slice(1)],
+    [{...rows[0],output:-1},...rows.slice(1)],
+    [{...rows[0],output:Number.MAX_SAFE_INTEGER+1},...rows.slice(1)],
+    [{...rows[0],cached:101},...rows.slice(1)],
+    [{...rows[0],cached:79},...rows.slice(1)],
+    [{...rows[0],model:rows[1].model},...rows.slice(1)],
+    rows.map((row,i)=>({...row,agent:`worker-${i+1}`}))
+  ]
+  for (const invalid of ['{private',...invalidRows.map(value=>JSON.stringify(value))]) {
+    const failed = record(invalid,2)
+    assert.doesNotMatch(failed.message,/private|person@example/)
+    assert.deepEqual(data(),before)
+  }
+  record(JSON.stringify(rows),2,['--agents','1'])
+  record(JSON.stringify(rows),2,[],{SPEC_ASSEMBLY_METRICS:'off'})
+  assert.deepEqual(data(),before)
+  record(JSON.stringify(rows,null,2))
+  assert.deepEqual(data().runs[0].tokens.byAgent,rows)
+  const firstFinished = data().runs[0].finished
+  call('metrics finish --agents 3',2)
+  call('metrics finish --interventions 0')
+  assert.equal(data().runs[0].finished,firstFinished)
+  call('metrics start --mode standard --id partial')
+  const partial = {agent:'worker-2',model:'unknown',input:1,cached:0,output:2}
+  call(['metrics','finish','--id','partial','--partial','--agents','3','--source','codex','--input','1','--cached','0','--output','2','--by-agent',JSON.stringify([partial])])
+  call('metrics start --mode fast --id legacy')
+  call('metrics finish --id legacy --source codex --input 100 --output 100')
+  const report = call('report')
+  assert.equal(report.local.tokens.median,200)
+  assert.deepEqual(report.local.tokens.byAgent,{samples:2,unavailable:1,runs:[
+    {mode:'standard',source:'codex',partial:true,rows:[partial]},
+    {mode:'standard',source:'codex',partial:false,rows}
+  ]})
+  assert.deepEqual(call('report --mode fast').local.tokens.byAgent,{samples:0,unavailable:1,runs:[]})
+  assert.equal(call('report --mode standard --last 1').local.tokens.byAgent.runs[0].partial,true)
+  call('metrics off')
+  record(JSON.stringify(rows),2)
+  assert.deepEqual(call('report'),report)
 })
 
 test('verified repair cycles, interrupted measurement and optional history errors do not change gates',t=>{

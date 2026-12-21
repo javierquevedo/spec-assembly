@@ -57,6 +57,14 @@ function localSummary(runs) {
   const checkTimes = completed.map(checkTime)
   const tokenTotals = completed.map(tokenTotal)
   const completeTokens = completed.filter(run => measured(tokenTotal(run)))
+  const sources = ['codex', 'claude', 'other']
+  const bySource = Object.fromEntries(sources.map(source => {
+    const totals = completed.filter(run => run.tokens?.source === source).map(tokenTotal)
+    return [source, distribution(totals, {partial:totals.filter(value => value === 'partial').length})]
+  }))
+  const byAgent = completed.filter(run => Array.isArray(run.tokens?.byAgent)).map(run => ({
+    mode:run.mode, source:run.tokens.source, partial:run.tokens.partial, rows:run.tokens.byAgent
+  }))
   const outcomes = {passed:0, failed:0, blocked:0, stale:0, interrupted:0}
   for (const row of completed) for (const a of row.attempts) {
     if (Object.hasOwn(outcomes,a.status)) outcomes[a.status]++
@@ -80,7 +88,9 @@ function localSummary(runs) {
       input:distribution(completeTokens.map(run => run.tokens.input)),
       cached:distribution(completeTokens.map(run => run.tokens.cached)),
       output:distribution(completeTokens.map(run => run.tokens.output)),
-      sources:Object.fromEntries(['codex', 'claude', 'other'].map(source => [source,
+      byAgent:{samples:byAgent.length, unavailable:completed.length - byAgent.length, runs:byAgent},
+      bySource,
+      sources:Object.fromEntries(sources.map(source => [source,
         completed.filter(run => run.tokens?.source === source).length]))
     },
     checkComparison:compare(checkTimes, new Set(completed.map(run => run.mode)).size === 1)

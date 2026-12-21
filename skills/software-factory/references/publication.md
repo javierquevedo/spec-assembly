@@ -8,6 +8,8 @@ Before publication, review the diff and validation results, and resolve outstand
 
 After creating or updating a PR, immediately report its URL and current check status before waiting for checks. Keep the URL visible in progress updates while monitoring the current head commit until its checks finish. Inspect failures and fix those within the authorized scope, run relevant local checks, push the corrections, and monitor the checks on the new head. Continue while there is a concrete path to resolution; if a failure requires credentials, external changes, or a product decision, report the blocker and affected checks. Verify the latest remote head before reporting results. Report skipped checks and absent CI separately from passing checks. Report the final check status and PR URL. Never merge unless explicitly requested.
 
+Once checks appear, run `node <factory-root>/cli/watch.mjs <number>` from the target repository with Node 24 and GitHub CLI. It waits for the checks, rechecks the head and prints the final summary. Confirm the returned SHA matches the intended commit. If no checks appear, verify workflow registration and pending runs before reporting absent CI. Distinguish CLI errors from failed checks.
+
 ## Close the local run
 
 When [metrics](metrics.md) are enabled, import the relevant GitHub Actions PR

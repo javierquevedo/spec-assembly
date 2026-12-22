@@ -43,6 +43,38 @@ With measured [usage by agent and model](skills/software-factory/references/metr
 compare similar tasks in the same mode to see whether the policy lowers cost
 without increasing retries or review failures.
 
+### Example end-of-feature report
+
+**Add CSV export · Full mode · 3 agents · 280,000 tokens · 121.5 estimated credits · $2.43 estimated cost**
+
+The coordinator could share this summary after monitoring the PR. The figures
+and rates are illustrative. No actual charge is known.
+
+| Agent | Model | Uncached input | Cached input | Output | Total tokens | Est. credits | Est. USD |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Coordinator | A | 20,000 | 80,000 | 5,000 | 105,000 | 48 | $0.96 |
+| Implementer | B | 30,000 | 70,000 | 10,000 | 110,000 | 38.5 | $0.77 |
+| Independent reviewer | A | 10,000 | 50,000 | 5,000 | 65,000 | 35 | $0.70 |
+| **Total** | | **60,000** | **200,000** | **20,000** | **280,000** | **121.5** | **$2.43** |
+
+- **Coverage** includes all three agents from the initial request through the final CI check.
+- **Cache hit rate** was 76.9% of input tokens (200,000 of 260,000).
+- **Delivery** took one repair cycle. All required checks passed on the latest commit.
+
+<details>
+<summary>How the estimate works</summary>
+
+For every 10,000 tokens, assume Model A costs 10 credits for uncached input,
+1 for cached input and 40 for output. Model B costs half as much. At $0.02
+per credit, the implementer used (3 × 5) + (7 × 0.5) + (1 × 20) = 38.5 credits,
+or $0.77.
+
+For a real report, use the [recorded token breakdown](#measure-runs-and-reuse-lessons)
+and the provider’s applicable rates. Count cached input once. If usage or
+pricing is missing, mark the affected estimates as unavailable.
+
+</details>
+
 ### Who owns the pull request?
 
 The coordinator can delegate independent tasks to agents with separate file

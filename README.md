@@ -1,16 +1,20 @@
 # Spec Assembly
 
-Spec Assembly turns a request into a reviewed change in your application repository.
-The `software-factory` skill coordinates the work in Claude Code or Codex.
-You approve the design and implementation plan for new features and material
-redesigns. The local CLI keeps track of checks when you switch chats.
+Spec Assembly is an **AI factory for agentic software development**. A coordinator
+turns a request into acceptance criteria, chooses a workflow based on complexity
+and risk, and prepares a pull request for human review.
+Teams can **choose models by phase** to control cost and limit each agent’s
+context to reduce token usage. The local CLI preserves verification evidence across sessions.
 
 ## How a spec becomes a pull request
 
-[![Spec Assembly workflow. Scope the request, obtain required approvals, implement, verify and publish if authorized. Retry failed checks within budget or pause for review.](docs/workflow.png)](docs/workflow.png)
+[![Four delivery modes converge on verification and PR publication. Fixable CI failures loop back through repair, retesting and a new push.](docs/workflow.svg)](docs/workflow.svg)
 
-The coordinator selects the highest applicable mode and reassesses it when
-the scope changes. Project rules apply in every mode.
+### How the coordinator chooses a workflow
+
+The highest applicable risk determines the mode, even for a one-line change.
+For example, correcting a label is Fast. Changing who can read the labelled
+data is Critical. Project checks apply in every mode.
 
 | Mode | Example | What changes |
 | --- | --- | --- |
@@ -22,6 +26,39 @@ the scope changes. Project rules apply in every mode.
 You can approve the design and plan separately. If only the plan changes,
 the design approval stands. The [planning guide](skills/software-factory/references/planning.md)
 explains the checkpoint. Git permissions are separate.
+
+### How model choice and context affect cost
+
+When the agent runtime supports model selection, define a policy in the
+project instructions. For example, use a lower-cost model for routine
+implementation and reserve a stronger reasoning model for complex design
+and independent review of sensitive changes.
+
+Model pricing determines what you pay per token. To use fewer tokens, the
+coordinator [limits each agent’s context](skills/software-factory/references/coordination.md)
+to relevant files and criteria, requests findings instead of full transcripts,
+and reuses verification evidence while its inputs remain unchanged.
+
+With measured [usage by agent and model](skills/software-factory/references/metrics.md),
+compare similar tasks in the same mode to see whether the policy lowers cost
+without increasing retries or review failures.
+
+### Who owns the pull request?
+
+The coordinator can delegate independent tasks to agents with separate file
+ownership. It integrates their work, checks the result against the acceptance
+criteria and records any gaps in independent verification. Only the coordinator
+commits, pushes and opens or updates the PR.
+
+During an active run, the coordinator [monitors CI](skills/software-factory/references/publication.md)
+on each pushed commit. If a regression test fails, it inspects the failure,
+fixes the issue within scope, reruns affected checks and pushes the correction
+automatically. Monitoring starts again on the new commit, so a green result
+from an earlier revision cannot mark the current one ready.
+
+If a fix needs credentials, an external change or a product decision, the
+coordinator reports the blocker and affected checks. It lists skipped or
+missing checks separately and leaves merging to an explicit human decision.
 
 ## Install the skill locally
 

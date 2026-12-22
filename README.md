@@ -3,7 +3,8 @@
 Spec Assembly is an **AI factory for agentic software development**. A coordinator
 turns a request into acceptance criteria, chooses a workflow based on complexity
 and risk, and prepares a pull request for human review.
-The local CLI preserves verification evidence across sessions.
+Teams can **choose models by phase** to control cost and limit each agent’s
+context to reduce token usage. The local CLI preserves verification evidence across sessions.
 
 ## How a spec becomes a pull request
 
@@ -25,6 +26,22 @@ data is Critical. Project checks apply in every mode.
 You can approve the design and plan separately. If only the plan changes,
 the design approval stands. The [planning guide](skills/software-factory/references/planning.md)
 explains the checkpoint. Git permissions are separate.
+
+### How model choice and context affect cost
+
+When the agent runtime supports model selection, define a policy in the
+project instructions. For example, use a lower-cost model for routine
+implementation and reserve a stronger reasoning model for complex design
+and independent review of sensitive changes.
+
+Model pricing determines what you pay per token. To use fewer tokens, the
+coordinator [limits each agent’s context](skills/software-factory/references/coordination.md)
+to relevant files and criteria, requests findings instead of full transcripts,
+and reuses verification evidence while its inputs remain unchanged.
+
+With measured [usage by agent and model](skills/software-factory/references/metrics.md),
+compare similar tasks in the same mode to see whether the policy lowers cost
+without increasing retries or review failures.
 
 ### Who owns the pull request?
 

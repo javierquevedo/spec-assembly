@@ -14,9 +14,11 @@ Report mode and reason in one line. Choose the highest applicable mode across al
 | Mode | Trigger | Work |
 | --- | --- | --- |
 | Critical | Access, privacy, consent semantics, data isolation or destructive operations | Full plus boundary, failure and recovery review. Use isolated fixtures and respect live-operation limits. |
-| Full | New feature, material redesign or broad cross-system change | Plan, integrate and independently verify |
+| Full | New feature, material redesign or broad cross-system change | Explore alternatives with the user, plan, integrate and independently verify |
 | Standard | Bounded behavior change or focused bug fix | Compact plan, focused regression checks, delegate only for independent value |
 | Fast | Local mechanical edit with understood impact | Coordinator alone, direct check |
+
+Before proposing a design, follow the [design conversation](references/planning.md#design-conversation) for Full and Critical, and for Standard only when meaningful alternatives would change the outcome. Skip brainstorming for Fast. A design preference never substitutes for required approval.
 
 When a tracked .spec-assembly/impact.json exists, use the local CLI impact --base with the verified target ref to suggest additional checks. Reassess indirect effects. A full result calls for the project’s complete validation. Never execute policy values as commands.
 

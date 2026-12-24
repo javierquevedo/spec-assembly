@@ -23,6 +23,16 @@ data is Critical. Project checks apply in every mode.
 | Full | Add a feature | Keep a brief and seek independent verification. |
 | Critical | Change access to account data | Add boundary, failure and recovery checks using isolated fixtures. |
 
+Before proposing a design, the coordinator asks one question at a time,
+compares alternatives and recommends an approach. Expect pushback when a
+simpler solution could meet your goal or an assumption carries a risk.
+Full and Critical runs explore open decisions by default. Critical runs also
+cover failure and recovery. Standard runs ask only about meaningful choices.
+Fast runs skip brainstorming.
+
+Say “use your judgment” or “skip brainstorming” to move to a proposal with
+explicit assumptions. Choosing an option leaves required approvals pending.
+
 You can approve the design and plan separately. If only the plan changes,
 the design approval stands. The [planning guide](skills/software-factory/references/planning.md)
 explains the checkpoint. Git permissions are separate.
